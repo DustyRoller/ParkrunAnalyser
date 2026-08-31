@@ -34,7 +34,18 @@ def analyse_athlete(athlete_id: str, generate_map: bool) -> None:
     if generate_map:
         print("Generating map")
 
-        _generate_map(data_frame, athlete_id, athlete_name)
+def generate_map(athlete_id: str) -> None:
+    print(f"Generating map for Parkrun athlete {athlete_id}")
+
+    athlete_name, data_frame = _get_athlete_data(athlete_id)
+
+    events: pd.arrays.StringArray = data_frame['Event'].unique()
+
+    map = Map(location=(30, 10), zoom_start=3, tiles="cartodb positron")
+
+    title_html: str = f"<h3 align=\"center\" style=\"font-size:16px\"><b>{athlete_name}'s Parkruns</b></h3>"
+    #map.get_root().html.add_child(Element(title_html))
+    map.get_root().add_child(Element(title_html))
 
 
 def analyse_athletes(athlete_ids_file_path: Path, generate_map: bool) -> None:
