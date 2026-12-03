@@ -16,6 +16,8 @@ from requests import Response, Session
 
 
 def analyse_athlete(athlete_id: str, generate_map: bool) -> None:
+    print(f"Analysing {athlete_id}")
+
     # First validate the athlete ID.
     _validate_athlete_id(athlete_id)
 
@@ -40,7 +42,7 @@ def analyse_athletes(athlete_ids_file_path: Path, generate_map: bool) -> None:
 
     with athlete_ids_file_path.open() as f:
         for line in f.readlines():
-            analyse_athlete(line, generate_map)
+            analyse_athlete(line.strip(), generate_map)
 
 
 def _generate_graph(data_frame: DataFrame, athlete_id: str, athlete_name: str) -> None:
