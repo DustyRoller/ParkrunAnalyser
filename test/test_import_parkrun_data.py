@@ -1,4 +1,3 @@
-from typing import Any
 from unittest import TestCase
 
 from import_parkrun_data import Event, _parse_data
@@ -11,7 +10,7 @@ class TestImportParkrunData(TestCase):
         coordinates = [lon, lat]
         event_name = "Bushy Park"
 
-        events_data = {"events": { "features": [ { "geometry": { "coordinates": coordinates }, "properties": { "EventShortName": event_name } }, ] } }
+        events_data = {"events": {"features": [{"geometry": {"coordinates": coordinates}, "properties": {"EventShortName": event_name}},]}}
 
         event_data: list[Event] = _parse_data(events_data)
 
