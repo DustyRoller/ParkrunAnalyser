@@ -34,6 +34,7 @@ def analyse_athlete(athlete_id: str, generate_map: bool) -> None:
     if generate_map:
         print("Generating map")
 
+
 def generate_map(athlete_id: str) -> None:
     print(f"Generating map for Parkrun athlete {athlete_id}")
 
@@ -46,6 +47,28 @@ def generate_map(athlete_id: str) -> None:
     title_html: str = f"<h3 align=\"center\" style=\"font-size:16px\"><b>{athlete_name}'s Parkruns</b></h3>"
     #map.get_root().html.add_child(Element(title_html))
     map.get_root().add_child(Element(title_html))
+
+    with connect("ParkrunEventData.sqlite") as con:
+        cur: Cursor = con.cursor()
+
+        for event in events:
+            location_data: tuple[float, float] | None = _get_event_location(cur, event)
+
+            if not location_data:
+                print(f"Failed to find location for event: {event}")
+                continue
+
+            Marker(
+                    location=[location_data[0], location_data[1]],
+                    popup=event,
+                    icon=Icon(color="blue")
+                ).add_to(map)
+
+    output_file_name: str = f"{athlete_id}-map.html"
+
+    print(f"Writing output to {output_file_name}")
+
+    map.save(output_file_name)
 
 
 def analyse_athletes(athlete_ids_file_path: Path, generate_map: bool) -> None:
