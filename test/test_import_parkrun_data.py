@@ -1,6 +1,7 @@
 from unittest import TestCase
+from unittest.mock import patch
 
-from import_parkrun_data import Event, _parse_data
+from import_parkrun_data import Event, _parse_data, populate_db
 
 
 class TestImportParkrunData(TestCase):
@@ -20,3 +21,19 @@ class TestImportParkrunData(TestCase):
         self.assertEqual(lat, event.lat)
         self.assertEqual(lon, event.lon)
         self.assertEqual(event_name, event.name)
+
+    @patch('import_parkrun_data._request_data')
+    def test_populate_db_raises_error_if_db_does_not_exist(self, _request_data_mock):
+        lat = 51.410992
+        lon = -0.335791
+        coordinates = [lon, lat]
+        event_name = "Bushy Park"
+
+        events_data = {"events": {"features": [{"geometry": {"coordinates": coordinates}, "properties": {"EventShortName": event_name}},]}}
+
+        _request_data_mock.return_value = events_data
+
+        with self.assertRaises(Exception) as context:
+            populate_db("test.db")
+
+        self.assertEqual("no such table: Events", str(context.exception))

@@ -12,12 +12,12 @@ class Event:
     lon: float
 
 
-def populate_db() -> None:
+def populate_db(db: str) -> None:
     response_data: dict[str, Any] = _request_data()
     events: list[Event] = _parse_data(response_data)
 
     # Now add events to the database.
-    with connect("ParkrunEventData.sqlite") as con:
+    with connect(db) as con:
         cur: Cursor = con.cursor()
 
         for event in events:
@@ -73,4 +73,4 @@ def _request_data() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    populate_db()
+    populate_db("ParkrunEventData.sqlite")
