@@ -1,7 +1,6 @@
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
-
-from pathlib import Path
 
 from import_parkrun_data import Event, _parse_data, populate_db
 

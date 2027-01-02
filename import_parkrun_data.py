@@ -1,8 +1,7 @@
 from dataclasses import dataclass
+from pathlib import Path
 from sqlite3 import Cursor, connect
 from typing import Any, cast
-
-from pathlib import Path
 
 from requests import Response, Session
 
