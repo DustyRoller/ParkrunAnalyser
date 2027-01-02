@@ -1,10 +1,15 @@
 from unittest import TestCase
 from unittest.mock import patch
 
+from pathlib import Path
+
 from import_parkrun_data import Event, _parse_data, populate_db
 
 
 class TestImportParkrunData(TestCase):
+    def tearDown(self):
+        Path("test.db").unlink(missing_ok=True)
+
     def test_parse_data_returns_expected_data(self):
         lat = 51.410992
         lon = -0.335791
@@ -33,7 +38,9 @@ class TestImportParkrunData(TestCase):
 
         _request_data_mock.return_value = events_data
 
-        with self.assertRaises(Exception) as context:
-            populate_db("test.db")
+        db = Path("test.db")
 
-        self.assertEqual("no such table: Events", str(context.exception))
+        with self.assertRaises(FileNotFoundError) as context:
+            populate_db(db)
+
+        self.assertEqual(f"Database does not exist: {db}", str(context.exception))

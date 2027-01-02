@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from sqlite3 import Cursor, connect
 from typing import Any, cast
 
+from pathlib import Path
+
 from requests import Response, Session
 
 
@@ -12,7 +14,10 @@ class Event:
     lon: float
 
 
-def populate_db(db: str) -> None:
+def populate_db(db: Path) -> None:
+    if not db.is_file():
+        raise FileNotFoundError(f"Database does not exist: {db}")
+
     response_data: dict[str, Any] = _request_data()
     events: list[Event] = _parse_data(response_data)
 
@@ -73,4 +78,4 @@ def _request_data() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    populate_db("ParkrunEventData.sqlite")
+    populate_db(Path("ParkrunEventData.sqlite"))
