@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from sqlite3 import Cursor, connect
+from sqlite3 import Cursor, connect, Connection
 from typing import Any, cast
 
 from requests import Response, Session
@@ -13,6 +13,14 @@ class Event:
     lon: float
 
 
+def table_exists(con: Connection, table_name: str) -> bool:
+    cursor: Cursor = con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table_name,),
+    )
+    return cursor.fetchone() is not None
+
+
 def populate_db(db: Path) -> None:
     if not db.is_file():
         raise FileNotFoundError(f"Database does not exist: {db}")
@@ -22,15 +30,18 @@ def populate_db(db: Path) -> None:
 
     # Now add events to the database.
     with connect(db) as con:
-        cur: Cursor = con.cursor()
+        if not table_exists(con, "Events"):
+            raise RuntimeError("Table 'Events' does not exist")
+
+        cursor: Cursor = con.cursor()
 
         for event in events:
-            res: Cursor = cur.execute(f"SELECT * FROM Events WHERE Name IS \"{event.name}\" LIMIT 1")
+            res: Cursor = cursor.execute(f"SELECT * FROM Events WHERE Name IS \"{event.name}\" LIMIT 1")
             data: Any | None = res.fetchone()
             if not data:
                 # This is a new entry so add it to the database. As we are reading
                 # it directly from parkrun.com we can assume it is an active event.
-                res = cur.execute(f"INSERT INTO Events(Name,Lat,Lon,Active) VALUES(\"{event.name}\",{event.lat},{event.lon},1)")
+                res = cursor.execute(f"INSERT INTO Events(Name,Lat,Lon,Active) VALUES(\"{event.name}\",{event.lat},{event.lon},1)")
 
         con.commit()
 

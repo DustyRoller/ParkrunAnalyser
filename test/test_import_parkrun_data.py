@@ -1,4 +1,5 @@
 from pathlib import Path
+from sqlite3 import connect
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -43,3 +44,24 @@ class TestImportParkrunData(TestCase):
             populate_db(db)
 
         self.assertEqual(f"Database does not exist: {db}", str(context.exception))
+
+    @patch('import_parkrun_data._request_data')
+    def test_populate_db_raises_error_if_event_table_does_not_exist(self, _request_data_mock):
+        lat = 51.410992
+        lon = -0.335791
+        coordinates = [lon, lat]
+        event_name = "Bushy Park"
+
+        events_data = {"events": {"features": [{"geometry": {"coordinates": coordinates}, "properties": {"EventShortName": event_name}},]}}
+
+        _request_data_mock.return_value = events_data
+
+        db = Path("test.db")
+
+        # Connect and close to create an empty database.
+        connect(db).close()
+
+        with self.assertRaises(RuntimeError) as context:
+            populate_db(db)
+
+        self.assertEqual("Table 'Events' does not exist", str(context.exception))
